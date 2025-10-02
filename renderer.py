@@ -400,13 +400,19 @@ def render_3d_box_official(image_array, bbox_data, cam_params):
     # 注意：这是相机坐标系中的米制坐标，不是归一化坐标！
     x, y, z, x_size, y_size, z_size, pitch, yaw, roll = bbox_3d
     
+    # 如果深度太小，会导致框框太大（离相机太近）
+    # 可以通过增大深度值来让框框看起来更合理
+    # 根据实际效果调整这个缩放因子
+    depth_scale = 1.1  # 让物体看起来更远一些
+    z = z * depth_scale
+    
     # 关键点：角度需要乘以180转换为度数（这是官方实现的处理方式）
     pitch_deg = pitch * 180
     yaw_deg = yaw * 180
     roll_deg = roll * 180
     
     print(f"[调试] bbox_3d原始数据: {bbox_3d}")
-    print(f"[调试] 中心坐标(米): x={x}, y={y}, z={z}")
+    print(f"[调试] 中心坐标(米): x={x}, y={y}, z={z} (深度已缩放 x{depth_scale})")
     print(f"[调试] 尺寸(米): x_size={x_size}, y_size={y_size}, z_size={z_size}")
     print(f"[调试] 旋转角度(度): pitch={pitch_deg:.2f}°, yaw={yaw_deg:.2f}°, roll={roll_deg:.2f}°")
     
